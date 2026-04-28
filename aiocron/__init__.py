@@ -10,21 +10,11 @@ import sys
 import inspect
 
 
-async def null_callback(*args):
-    return args
 
 
 def wrap_func(func):
     """wrap in a coroutine"""
-
-    @wraps(func)
-    async def wrapper(*args, **kwargs):
-        result = func(*args, **kwargs)
-        if inspect.isawaitable(result):
-            result = await result
-        return result
-
-    return wrapper
+    pass
 
 
 class Cron(object):
@@ -56,67 +46,36 @@ class Cron(object):
 
     def start(self):
         """Start scheduling"""
-        self.stop()
-        self.initialize()
-        self.handle = self.loop.call_at(self.get_next(), self.call_next)
+        pass
 
     def stop(self):
         """Stop scheduling"""
-        if self.handle is not None:
-            self.handle.cancel()
-        self.handle = self.future = self.cronsim = None
+        pass
 
     async def next(self, *args):
         """yield from .next()"""
-        self.initialize()
-        self.future = asyncio.Future(loop=self.loop)
-        self.handle = self.loop.call_at(self.get_next(), self.call_func, *args)
-        return await self.future
+        pass
 
     def initialize(self):
         """Initialize cronsim and related times"""
-        if self.cronsim is None:
-            self.time = time.time()
-            self.datetime = datetime.now(self.tz)
-            self.loop_time = self.loop.time()
-            self.cronsim = CronSim(self.spec, self.datetime)
+        pass
 
     def get_next(self):
         """Return next iteration time related to loop time"""
-        return self.loop_time + (next(self.cronsim).timestamp() - self.time)
+        pass
 
     def call_next(self):
         """Set next hop in the loop. Call task"""
-        if self.handle is not None:
-            self.handle.cancel()
-        next_time = self.get_next()
-        self.handle = self.loop.call_at(next_time, self.call_next)
-        self.call_func()
+        pass
 
     def call_func(self, *args, **kwargs):
         """Called. Take care of exceptions using gather"""
-        """Check the version of python installed"""
-        if sys.version_info[0:2] >= (3, 10):
-            asyncio.gather(
-                self.cron(*args, **kwargs), return_exceptions=True
-            ).add_done_callback(self.set_result)
-        else:
-            asyncio.gather(
-                self.cron(*args, **kwargs), loop=self.loop, return_exceptions=True
-            ).add_done_callback(self.set_result)
+        pass
 
     def set_result(self, result):
         """Set future's result if needed (can be an exception).
         Else raise if needed."""
-        result = result.result()[0]
-        if self.future is not None:
-            if isinstance(result, Exception):
-                self.future.set_exception(result)
-            elif not self.future.done():
-                self.future.set_result(result)
-            self.future = None
-        elif isinstance(result, Exception):
-            raise result
+        pass
 
     def __call__(self, func):
         """Used as a decorator"""
@@ -133,7 +92,3 @@ class Cron(object):
         return "<Cron {0.spec} {0.func}>".format(self)
 
 
-def crontab(spec, func=None, args=(), kwargs=None, start=True, loop=None, tz=None):
-    return Cron(
-        spec, func=func, args=args, kwargs=kwargs, start=start, loop=loop, tz=tz
-    )
